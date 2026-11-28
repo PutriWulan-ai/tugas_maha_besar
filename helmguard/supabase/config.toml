@@ -1,0 +1,11 @@
+# Konfigurasi Supabase CLI. Hubungkan ke proyekmu:
+#   supabase link --project-ref zpvbbbjmwsdnvzqkhokk
+project_id = "helmguard"
+
+# Hardware tidak punya JWT pengguna; ia diautentikasi dengan secret perangkat di dalam fungsi.
+[functions.ingest]
+verify_jwt = false
+
+# Dipanggil aplikasi (pengguna login) -> JWT diverifikasi.
+[functions.device-api]
+verify_jwt = true
