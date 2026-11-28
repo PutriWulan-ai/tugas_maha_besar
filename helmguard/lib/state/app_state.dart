@@ -114,9 +114,12 @@ class AppState extends ChangeNotifier {
 
   // =============================================================== akun & aliran data
 
-  static String _initials(String name) {
-    final n = name.trim();
-    if (n.isEmpty) return '?';
+  /// "Kemal Pasha" -> "KP", "Kemal" -> "KE". Publik agar bisa dipakai untuk pratinjau avatar.
+  static String initialsOf(String name) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return '?';
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    final n = words.first;
     return (n.length >= 2 ? n.substring(0, 2) : n).toUpperCase();
   }
 
@@ -126,7 +129,7 @@ class AppState extends ChangeNotifier {
     authReady = true;
     if (u != null) {
       userName = u.name;
-      userInitials = _initials(u.name);
+      userInitials = initialsOf(u.name);
     }
     if (changedUser) _restartData();
     notifyListeners();
