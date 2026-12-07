@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../data/backend.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -51,15 +52,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   InputDecoration _input(String hint, IconData icon, {Widget? suffix}) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: C.textDim),
+        hintText: tr(hint),
+        hintStyle: TextStyle(color: C.textDim),
         prefixIcon: Icon(icon, color: C.textDim),
         suffixIcon: suffix,
         filled: true,
         fillColor: C.card,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.cardBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.cardBorder)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: C.cardBorder)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: C.cardBorder)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.blue)),
       );
 
@@ -67,8 +68,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(0, -0.7), radius: 1.0, colors: [Color(0xFF0B2342), C.bg]),
+        decoration: BoxDecoration(
+          gradient: RadialGradient(center: Alignment(0, -0.7), radius: 1.0, colors: [C.heroTop, C.bg]),
         ),
         child: SafeArea(
           child: Center(
@@ -84,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: C.blue.withOpacity(0.5), width: 2),
                     ),
-                    child: const Icon(Icons.verified_user_outlined, size: 50, color: C.blueSoft),
+                    child: Icon(Icons.verified_user_outlined, size: 50, color: C.blueSoft),
                   ),
                   const SizedBox(height: 18),
                   const Text('HelmGuard', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
@@ -128,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: C.red, size: 20),
+                            Icon(Icons.error_outline, color: C.red, size: 20),
                             const SizedBox(width: 10),
                             Expanded(child: Text(_error!, style: const TextStyle(fontSize: 14))),
                           ],
@@ -156,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _busy ? null : () => setState(() { _register = !_register; _error = null; }),
                     child: Text(
                       _register ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar',
-                      style: const TextStyle(color: C.blueSoft),
+                      style: TextStyle(color: C.blueSoft),
                     ),
                   ),
                 ],

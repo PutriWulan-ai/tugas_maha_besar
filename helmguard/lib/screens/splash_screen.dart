@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../theme.dart';
 import 'auth_gate.dart';
+import '../l10n.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -30,11 +31,11 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment(0, -0.2),
             radius: 0.9,
-            colors: [Color(0xFF0B2342), C.bg],
+            colors: [C.heroTop, C.bg],
           ),
         ),
         child: SafeArea(
@@ -50,12 +51,12 @@ class _SplashScreenState extends State<SplashScreen> {
                   border: Border.all(color: C.blue.withOpacity(0.5), width: 2),
                   boxShadow: [BoxShadow(color: C.blue.withOpacity(0.35), blurRadius: 40)],
                 ),
-                child: const Icon(Icons.verified_user_outlined, size: 64, color: C.blueSoft),
+                child: Icon(Icons.verified_user_outlined, size: 64, color: C.blueSoft),
               ),
               const SizedBox(height: 28),
               const Text('HelmGuard', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
               const SizedBox(height: 12),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 48),
                 child: Text(
                   'Pelacakan helm pintar dengan GPS untuk keamanan berkendara yang lebih terjamin.',
@@ -64,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
               const Spacer(flex: 6),
-              const Text('HelmGuard • GPS & Keamanan Helm', style: TextStyle(color: C.textDim, fontSize: 12.5)),
+              Text('HelmGuard • GPS & Keamanan Helm', style: TextStyle(color: C.textDim, fontSize: 12.5)),
               const SizedBox(height: 20),
             ],
           ),

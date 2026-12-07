@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../core/geo.dart';
 import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../l10n.dart';
 
 class DevicesScreen extends StatelessWidget {
   const DevicesScreen({super.key, required this.onAddDevice});
@@ -42,7 +43,7 @@ class DevicesScreen extends StatelessWidget {
             decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(20)),
             child: Row(
               children: [
-                const Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 30),
+                Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 30),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -58,7 +59,7 @@ class DevicesScreen extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(color: C.blueSoft, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: C.blueSoft, shape: BoxShape.circle),
                 ),
               ],
             ),
@@ -69,14 +70,14 @@ class DevicesScreen extends StatelessWidget {
               const Expanded(child: Text('My Devices', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800))),
               TextButton.icon(
                 onPressed: onAddDevice,
-                icon: const Icon(Icons.add, color: C.blueSoft),
-                label: const Text('Tambah', style: TextStyle(color: C.blueSoft, fontSize: 17, fontWeight: FontWeight.w600)),
+                icon: Icon(Icons.add, color: C.blueSoft),
+                label: Text('Tambah', style: TextStyle(color: C.blueSoft, fontSize: 17, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
           const SizedBox(height: 10),
           if (s.devices.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Center(child: Text('Belum ada perangkat. Tekan "Tambah" untuk menghubungkan.', style: C.dim)),
             ),
@@ -128,7 +129,7 @@ class _DeviceCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 18, color: C.textDim),
+                        Icon(Icons.location_on_outlined, size: 18, color: C.textDim),
                         const SizedBox(width: 4),
                         Expanded(child: Text(device.location, style: C.dim.copyWith(fontSize: 15), overflow: TextOverflow.ellipsis)),
                       ],
@@ -136,7 +137,7 @@ class _DeviceCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.radar, size: 18, color: C.textDim),
+                        Icon(Icons.radar, size: 18, color: C.textDim),
                         const SizedBox(width: 4),
                         Text('Radius ${fmtMeters(device.radiusM)} · jarak ${fmtMeters(device.distanceM)}',
                             style: C.dim.copyWith(fontSize: 14)),
@@ -147,7 +148,7 @@ class _DeviceCard extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => _showEditSheet(context, device),
-                icon: const Icon(Icons.settings_outlined, color: C.textDim, size: 28),
+                icon: Icon(Icons.settings_outlined, color: C.textDim, size: 28),
               ),
             ],
           ),
@@ -166,7 +167,7 @@ class _DeviceCard extends StatelessWidget {
           const Divider(height: 28),
           Row(
             children: [
-              const Expanded(child: Text('Alarm Radius (Mode Aman)', style: TextStyle(color: C.textDim, fontSize: 16))),
+              Expanded(child: Text('Alarm Radius (Mode Aman)', style: TextStyle(color: C.textDim, fontSize: 16))),
               HgSwitch(value: device.secured, onChanged: (v) => s.setAlarm(device.id, v)),
             ],
           ),
@@ -231,11 +232,11 @@ class _EditSheetState extends State<_EditSheet> {
                         if (context.mounted) Navigator.pop(context);
                       }
                     },
-                    icon: const Icon(Icons.delete_outline, color: Color(0xFFFF6B6B)),
-                    label: const Text('Hapus', style: TextStyle(color: Color(0xFFFF6B6B))),
+                    icon: Icon(Icons.delete_outline, color: C.danger),
+                    label: Text('Hapus', style: TextStyle(color: C.danger)),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
-                      side: const BorderSide(color: C.cardBorder),
+                      side: BorderSide(color: C.cardBorder),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                   ),

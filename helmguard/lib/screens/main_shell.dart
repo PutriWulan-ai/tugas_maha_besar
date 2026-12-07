@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../state/app_state.dart';
 import '../theme.dart';
@@ -8,6 +8,7 @@ import 'devices_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
+import '../l10n.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -107,11 +108,11 @@ class _RingingBar extends StatelessWidget {
       color: C.redBg,
       elevation: 8,
       child: Container(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.redBorder, width: 2))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.redBorder, width: 2))),
         padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 8, 8, 8),
         child: Row(
           children: [
-            const Icon(Icons.notifications_active, color: C.red),
+            Icon(Icons.notifications_active, color: C.red),
             const SizedBox(width: 10),
             Expanded(
               child: Text('ALARM! $name keluar dari radius aman',
@@ -119,7 +120,7 @@ class _RingingBar extends StatelessWidget {
             ),
             TextButton(
               onPressed: s.silenceAlarm,
-              child: const Text('Matikan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              child: Text('Matikan', style: TextStyle(color: C.text, fontWeight: FontWeight.w700)),
             ),
           ],
         ),

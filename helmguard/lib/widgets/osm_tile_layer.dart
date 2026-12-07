@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../core/app_config.dart';
+import '../theme.dart';
 
 /// Filter warna agar tile OSM standar (terang) tampil gelap sesuai desain aplikasi.
 /// Nonaktifkan lewat AppConfig.darkMapFilter = false untuk tampilan asli openstreetmap.org.
@@ -17,8 +18,8 @@ TileLayer osmTileLayer() => TileLayer(
       urlTemplate: AppConfig.tileUrl,
       userAgentPackageName: AppConfig.userAgent,
       maxNativeZoom: 19,
-      tileBuilder: AppConfig.darkMapFilter
-          ? (context, tileWidget, tile) =>
-              ColorFiltered(colorFilter: _darkMatrix, child: tileWidget)
+       tileBuilder: (AppConfig.darkMapFilter && C.dark)
+          ? (context, tilesContainer, tiles) =>
+              ColorFiltered(colorFilter: _darkMatrix, child: tilesContainer)
           : null,
     );

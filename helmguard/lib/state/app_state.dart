@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_config.dart';
 import '../core/geo.dart';
+import '../l10n.dart';
+import '../theme.dart';
 import '../data/backend.dart';
 import '../data/mock_backend.dart';
 import '../models.dart';
 import '../services/alarm_service.dart';
+import '../services/biometric_service.dart';
 
 enum HomeMode { normal, alert, navigating }
 
@@ -18,6 +22,7 @@ enum HomeMode { normal, alert, navigating }
 class AppState extends ChangeNotifier {
   AppState({required this.backend, required this.alarm}) {
     _authSub = backend.authChanges().listen(_onAuth);
+    _loadSettings();
   }
 
   final Backend backend;
@@ -41,8 +46,28 @@ class AppState extends ChangeNotifier {
   bool notifOn = true;
   bool soundOn = true;
   bool vibrateOn = true;
-  bool biometricOn = true;
+  bool biometricOn = false;
+  bool darkMode = true;
   String language = 'Indonesia';
+
+  /// true setelah pengaturan tersimpan selesai dibaca dari perangkat.
+  bool settingsReady = false;
+
+  // ---- kunci biometrik ----
+  final BiometricService biometric = BiometricService();
+  bool biometricAvailable = false;
+
+  /// false saat aplikasi baru dibuka; jadi true setelah sidik jari berhasil / login manual.
+  bool unlocked = false;
+  bool get needsUnlock => signedIn && biometricOn && biometricAvailable && !unlocked;
+
+  SharedPreferences? _prefs;
+  static const _kNotif = 'hg_notif';
+  static const _kSound = 'hg_sound';
+  static const _kVibrate = 'hg_vibrate';
+  static const _kBiometric = 'hg_biometric';
+  static const _kLanguage = 'hg_language';
+  static const _kDark = 'hg_dark';
 
   // ---- perangkat & beranda ----
   List<Device> devices = [];
@@ -230,8 +255,8 @@ class AppState extends ChangeNotifier {
     navigating = false;
     ringing = true;
     alarm.start(
-      title: 'PERINGATAN: ${d.name} keluar area aman!',
-      body: '${d.serial} berada ${fmtMeters(d.distanceM)} dari titik pusat (radius ${fmtMeters(d.radiusM)}).',
+      title: tr('PERINGATAN: ${d.name} keluar area aman!'),
+      body: tr('${d.serial} berada ${fmtMeters(d.distanceM)} dari titik pusat (radius ${fmtMeters(d.radiusM)}).'),
       sound: soundOn,
       vibrate: vibrateOn,
     );
@@ -347,9 +372,16 @@ class AppState extends ChangeNotifier {
     _bg(() => backend.remove(id));
   }
 
-  Future<void> signIn(String email, String password) => backend.signIn(email, password);
-  Future<void> register(String name, String email, String password) =>
-      backend.register(name, email, password);
+  // Login manual sudah membuktikan pemilik akun, jadi tidak perlu sidik jari lagi.
+  Future<void> signIn(String email, String password) {
+    unlocked = true;
+    return backend.signIn(email, password);
+  }
+
+  Future<void> register(String name, String email, String password) {
+    unlocked = true;
+    return backend.register(name, email, password);
+  }
   Future<void> signOut() => backend.signOut();
 
   Future<void> setName(String name) async {
@@ -412,29 +444,102 @@ class AppState extends ChangeNotifier {
 
   // =============================================================== pengaturan
 
+  Future<void> _loadSettings() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      _prefs = p;
+      notifOn = p.getBool(_kNotif) ?? notifOn;
+      soundOn = p.getBool(_kSound) ?? soundOn;
+      vibrateOn = p.getBool(_kVibrate) ?? vibrateOn;
+      biometricOn = p.getBool(_kBiometric) ?? biometricOn;
+      language = p.getString(_kLanguage) ?? language;
+      darkMode = p.getBool(_kDark) ?? darkMode;
+      C.dark = darkMode;
+      L.english = language == 'English';
+    } catch (e) {
+      debugPrint('Gagal memuat pengaturan: $e');
+    }
+    biometricAvailable = await biometric.isAvailable();
+    settingsReady = true;
+    _syncAlerts();
+    notifyListeners();
+  }
+
+  void _save(String key, Object value) {
+    final p = _prefs;
+    if (p == null) return;
+    if (value is bool) p.setBool(key, value);
+    if (value is String) p.setString(key, value);
+  }
+
   void setNotif(bool v) {
     notifOn = v;
+    _save(_kNotif, v);
     _syncAlerts();
     notifyListeners();
   }
 
   void setSound(bool v) {
     soundOn = v;
+    _save(_kSound, v);
     notifyListeners();
   }
 
   void setVibrate(bool v) {
     vibrateOn = v;
+    _save(_kVibrate, v);
     notifyListeners();
   }
 
-  void setBiometric(bool v) {
+  /// Menyalakan/mematikan kunci biometrik setelah pemilik HP memverifikasi sidik jari.
+  /// Mengembalikan pesan untuk ditampilkan jika gagal, atau null jika berhasil.
+  Future<String?> setBiometric(bool v) async {
+    if (!biometricAvailable) biometricAvailable = await biometric.isAvailable();
+    if (!biometricAvailable) {
+      if (!v) {
+        // Tersimpan aktif tapi perangkat ini tidak mendukung: izinkan mematikan langsung.
+        biometricOn = false;
+        _save(_kBiometric, false);
+        notifyListeners();
+        return null;
+      }
+      return kIsWeb
+          ? 'Kunci biometrik hanya tersedia di aplikasi HP (Android/iOS)'
+          : 'Aktifkan dulu sidik jari atau kunci layar di pengaturan HP';
+    }
+    final ok = await biometric.authenticate(
+      tr(v ? 'Verifikasi untuk mengaktifkan kunci biometrik' : 'Verifikasi untuk mematikan kunci biometrik'),
+    );
+    if (!ok) return 'Verifikasi dibatalkan';
     biometricOn = v;
+    unlocked = true;
+    _save(_kBiometric, v);
+    notifyListeners();
+    return null;
+  }
+
+  /// Dipanggil dari layar kunci saat aplikasi dibuka.
+  Future<bool> unlock() async {
+    final ok = await biometric.authenticate(tr('Buka HelmGuard dengan sidik jari'));
+    if (ok) {
+      unlocked = true;
+      notifyListeners();
+    }
+    return ok;
+  }
+
+  /// Mode gelap/terang. C.dark diubah dulu; HelmGuardApp membangun ulang semua layar.
+  void setDarkMode(bool v) {
+    darkMode = v;
+    C.dark = v;
+    _save(_kDark, v);
     notifyListeners();
   }
 
   void setLanguage(String v) {
     language = v;
+    L.english = v == 'English';
+    _save(_kLanguage, v);
     notifyListeners();
   }
 

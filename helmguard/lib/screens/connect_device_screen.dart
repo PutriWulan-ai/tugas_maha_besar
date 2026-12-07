@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../core/app_config.dart';
 import '../data/backend.dart';
@@ -7,6 +7,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/radius_map.dart';
+import '../l10n.dart';
 
 enum _Step { input, searching, found }
 
@@ -135,13 +136,13 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
             },
             decoration: _input('HG-134-ESP32').copyWith(
               suffixIcon: IconButton(
-                icon: const Icon(Icons.qr_code_scanner, color: C.blueSoft),
+                icon: Icon(Icons.qr_code_scanner, color: C.blueSoft),
                 onPressed: () => ScaffoldMessenger.of(context)
                     .showSnackBar(const SnackBar(content: Text('Pemindai QR belum dihubungkan'))),
               ),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8, bottom: 20),
             child: Text('Temukan ID pada label hardware HelmGuard.', style: TextStyle(color: C.textDim, fontSize: 13)),
           ),
@@ -156,7 +157,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
               },
               decoration: _input('Contoh: K7Q2-9XMA'),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8, bottom: 20),
               child: Text('Kode 8 karakter pada stiker / kemasan perangkat. Mencegah orang lain melacak perangkatmu.',
                   style: TextStyle(color: C.textDim, fontSize: 13)),
@@ -186,7 +187,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: C.red),
+                    Icon(Icons.error_outline, color: C.red),
                     const SizedBox(width: 10),
                     Expanded(child: Text(_error!, style: const TextStyle(fontSize: 14))),
                   ],
@@ -212,7 +213,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
               ),
             ),
           if (found) ..._foundSection(_fix!),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 14),
             child: Center(
               child: Text('Koneksi terenkripsi · Hanya Anda yang punya akses',
@@ -234,7 +235,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.gps_fixed, color: C.greenLight, size: 30),
+              Icon(Icons.gps_fixed, color: C.greenLight, size: 30),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -249,7 +250,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
                   ],
                 ),
               ),
-              Text('${fix.battery}%', style: const TextStyle(color: C.greenLight, fontSize: 16)),
+              Text('${fix.battery}%', style: TextStyle(color: C.greenLight, fontSize: 16)),
             ],
           ),
         ),
@@ -265,7 +266,7 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(16)),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.notifications_active_outlined, color: C.blueSoft, size: 26),
               SizedBox(width: 14),
@@ -298,13 +299,13 @@ class _ConnectDeviceScreenState extends State<ConnectDeviceScreen> {
       ];
 
   InputDecoration _input(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: C.textDim),
+        hintText: tr(hint),
+        hintStyle: TextStyle(color: C.textDim),
         filled: true,
         fillColor: C.card,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.cardBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.cardBorder)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: C.cardBorder)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: C.cardBorder)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: C.blue)),
       );
 }
@@ -372,7 +373,7 @@ class _Illustration extends StatelessWidget {
           Container(
             width: 230,
             height: 230,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: C.navy.withValues(alpha: 0.55)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: C.navy.withOpacity(0.55)),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -385,7 +386,7 @@ class _Illustration extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: C.textDim, width: 2),
                 ),
-                child: const Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 40),
+                child: Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 40),
               ),
               const SizedBox(width: 12),
               for (var i = 0; i < 5; i++)
@@ -409,7 +410,7 @@ class _Illustration extends StatelessWidget {
                   children: [
                     Icon(Icons.satellite_alt, color: found ? C.greenLight : C.blueMuted, size: 34),
                     const SizedBox(height: 6),
-                    const Text('GPS / IoT', style: TextStyle(color: C.textDim, fontSize: 12)),
+                    Text('GPS / IoT', style: TextStyle(color: C.textDim, fontSize: 12)),
                   ],
                 ),
               ),
@@ -421,7 +422,7 @@ class _Illustration extends StatelessWidget {
               children: [
                 Icon(Icons.circle, size: 8, color: dotColor),
                 const SizedBox(width: 8),
-                Text(status, style: const TextStyle(color: C.textDim, fontSize: 14)),
+                Text(status, style: TextStyle(color: C.textDim, fontSize: 14)),
               ],
             ),
           ),

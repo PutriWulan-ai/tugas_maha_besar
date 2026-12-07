@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/osm_tile_layer.dart';
+import '../l10n.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onAddDevice, required this.onSeeAll});
@@ -51,7 +52,7 @@ class _HomeHeader extends StatelessWidget {
                   // Tekan lama = menu simulasi (demo)
                   onLongPress: () => showSimulationSheet(context),
                   child: Text('HelmGuard | Halo, ${s.userName}',
-                      style: const TextStyle(color: C.textDim, fontSize: 15)),
+                      style: TextStyle(color: C.textDim, fontSize: 15)),
                 ),
               ),
               HgAvatar(s.userInitials, size: 40),
@@ -63,7 +64,7 @@ class _HomeHeader extends StatelessWidget {
             decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(20)),
             child: Row(
               children: [
-                const Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 28),
+                Icon(Icons.verified_user_outlined, color: C.blueSoft, size: 28),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -97,14 +98,14 @@ class _DeviceChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: C.navyChip,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: C.blue.withValues(alpha: 0.35)),
+        border: Border.all(color: C.blue.withOpacity(0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label, style: const TextStyle(fontSize: 18)),
           const SizedBox(width: 8),
-          const Icon(Icons.keyboard_arrow_down, color: C.blueSoft),
+          Icon(Icons.keyboard_arrow_down, color: C.blueSoft),
         ],
       ),
     );
@@ -132,13 +133,13 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.inventory_2_outlined, size: 200, color: Color(0xFF14294A)),
+          Icon(Icons.inventory_2_outlined, size: 200, color: C.emptyIcon),
           const SizedBox(height: 40),
-          const Text('No GPS Found!',
-              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Color(0xFFB8B8B8), letterSpacing: 1)),
+          Text('No GPS Found!',
+              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: C.textDim, letterSpacing: 1)),
           const SizedBox(height: 12),
-          const Text("Let's add your GPS first below",
-              style: TextStyle(color: Color(0xFFB8B8B8), fontSize: 15, letterSpacing: 1)),
+          Text("Let's add your GPS first below",
+              style: TextStyle(color: C.textDim, fontSize: 15, letterSpacing: 1)),
           const SizedBox(height: 120),
         ],
       ),
@@ -204,14 +205,14 @@ class HelmMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = device;
     final out = d.outside && d.secured;
-    final ring = out ? C.red : const Color(0xFFB0B8C4);
+    final ring = out ? C.red : C.mapRing;
 
     return Stack(
       children: [
         FlutterMap(
           options: MapOptions(
             initialCameraFit: _fit(),
-            backgroundColor: const Color(0xFF0E1A2E),
+            backgroundColor: C.mapBg,
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
           ),
           children: [
@@ -221,14 +222,14 @@ class HelmMap extends StatelessWidget {
                 point: d.anchor,
                 radius: d.radiusM,
                 useRadiusInMeter: true,
-                color: ring.withValues(alpha: 0.18),
-                borderColor: ring.withValues(alpha: 0.75),
+                color: ring.withOpacity(0.18),
+                borderColor: ring.withOpacity(0.75),
                 borderStrokeWidth: 2,
               ),
             ]),
             if (!navigating && d.trail.length > 1)
               PolylineLayer(polylines: [
-                Polyline(points: d.trail, strokeWidth: 3, color: C.blueSoft.withValues(alpha: 0.7)),
+                Polyline(points: d.trail, strokeWidth: 3, color: C.blueSoft.withOpacity(0.7)),
               ]),
             // TODO: ganti garis lurus ini dengan rute jalan (mis. OSRM / OpenRouteService).
             if (navigating)
@@ -243,7 +244,7 @@ class HelmMap extends StatelessWidget {
                 height: 14,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.75),
+                    color: C.mapInk.withOpacity(0.75),
                     shape: BoxShape.circle,
                     border: Border.all(color: C.bg, width: 2),
                   ),
@@ -269,7 +270,7 @@ class HelmMap extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.topCenter,
-                child: Icon(Icons.location_on, size: 46, color: out ? C.red : Colors.white),
+                child: Icon(Icons.location_on, size: 46, color: out ? C.red : C.mapInk),
               ),
             ]),
           ],
@@ -278,7 +279,7 @@ class HelmMap extends StatelessWidget {
           top: 6,
           right: 10,
           child: Text(AppConfig.attribution,
-              style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.55))),
+              style: TextStyle(fontSize: 10, color: C.mapInk.withOpacity(0.6))),
         ),
       ],
     );
@@ -298,7 +299,7 @@ class _Sheet extends StatelessWidget {
     final moves = s.movementsFor(d);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: C.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: C.cardBorder)),
@@ -351,13 +352,13 @@ class _Sheet extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onSeeAll,
-                child: const Text('See all', style: TextStyle(color: C.textDim, fontSize: 14)),
+                child: Text('See all', style: TextStyle(color: C.textDim, fontSize: 14)),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (moves.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(child: Text('Belum ada pergerakan.', style: C.dim)),
             ),
@@ -381,17 +382,17 @@ class _StatusButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: on ? C.blue : C.slate,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+        border: Border.all(color: Colors.white.withOpacity(0.2)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 28),
+          const Icon(Icons.info_outline, size: 28, color: Colors.white),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               on ? 'GPS $serial ON' : 'GPS $serial · Alarm OFF',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
             ),
           ),
         ],
@@ -415,7 +416,7 @@ class _AlertBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: C.red, size: 40),
+          Icon(Icons.warning_amber_rounded, color: C.red, size: 40),
           const SizedBox(width: 14),
           Expanded(
             child: Text('WARNING: HELM $serial BERADA DI LUAR AREA AMAN',
@@ -445,7 +446,7 @@ class _Metrics extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Radius aman saat ini', style: C.dim),
+                    Text('Radius aman saat ini', style: C.dim),
                     const SizedBox(height: 4),
                     Text(fmtMeters(radius), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
                   ],
@@ -456,7 +457,7 @@ class _Metrics extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Status baterai', style: C.dim),
+                    Text('Status baterai', style: C.dim),
                     const SizedBox(height: 8),
                     Text('$battery%', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
                   ],
@@ -511,8 +512,8 @@ class _MovementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, icon, iconColor, timeColor) = switch (entry.kind) {
-      MoveKind.alert => (C.redBg, C.redBorder, Icons.error_outline, C.red, Colors.white),
-      MoveKind.safe => (C.green, C.greenBorder, Icons.error_outline, C.greenLight, Colors.white),
+      MoveKind.alert => (C.redBg, C.redBorder, Icons.error_outline, C.red, C.text),
+      MoveKind.safe => (C.green, C.greenBorder, Icons.error_outline, C.greenLight, C.text),
       MoveKind.normal => (C.timeline, C.timelineBorder, Icons.schedule, C.blue, C.blue),
     };
     return Container(
@@ -567,7 +568,7 @@ void showSimulationSheet(BuildContext context) {
           ),
           ListTile(
             enabled: s.isMock && hasDevice,
-            leading: const Icon(Icons.warning_amber_rounded, color: C.red),
+            leading: Icon(Icons.warning_amber_rounded, color: C.red),
             title: const Text('Helm keluar dari radius'),
             subtitle: const Text('Alarm hanya berbunyi jika Mode Aman aktif'),
             onTap: () {
@@ -577,7 +578,7 @@ void showSimulationSheet(BuildContext context) {
           ),
           ListTile(
             enabled: s.isMock && hasDevice,
-            leading: const Icon(Icons.undo, color: C.greenLight),
+            leading: Icon(Icons.undo, color: C.greenLight),
             title: const Text('Helm kembali ke dalam radius'),
             onTap: () {
               Navigator.pop(ctx);
@@ -586,7 +587,7 @@ void showSimulationSheet(BuildContext context) {
           ),
           ListTile(
             enabled: s.isMock,
-            leading: const Icon(Icons.inventory_2_outlined, color: C.textDim),
+            leading: Icon(Icons.inventory_2_outlined, color: C.textDim),
             title: const Text('Kosongkan perangkat (empty state)'),
             onTap: () {
               Navigator.pop(ctx);
@@ -595,7 +596,7 @@ void showSimulationSheet(BuildContext context) {
           ),
           ListTile(
             enabled: s.isMock,
-            leading: const Icon(Icons.restart_alt, color: C.textDim),
+            leading: Icon(Icons.restart_alt, color: C.textDim),
             title: const Text('Reset data demo'),
             onTap: () {
               Navigator.pop(ctx);

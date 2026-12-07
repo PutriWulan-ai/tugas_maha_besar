@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../core/app_config.dart';
 import '../theme.dart';
+import '../l10n.dart';
 
 /// Bottom navigation 4 tab. [gap] = true menyisakan ruang untuk tombol tengah (Beranda).
 class HgBottomBar extends StatelessWidget {
@@ -34,7 +35,7 @@ class HgBottomBar extends StatelessWidget {
       ));
     }
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: C.navBg,
         border: Border(top: BorderSide(color: C.cardBorder)),
       ),
@@ -88,7 +89,7 @@ class HgAvatar extends StatelessWidget {
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: Color(0xFF3A3A3C), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: C.dark ? const Color(0xFF3A3A3C) : const Color(0xFFD5DBE5), shape: BoxShape.circle),
             child: Text(initials, style: TextStyle(fontSize: size * 0.38, fontWeight: FontWeight.w500)),
           ),
           if (showDot)
@@ -125,7 +126,7 @@ Future<bool?> showHelmDialog(BuildContext context, {required IconData icon, requ
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: Colors.white),
+            Icon(icon, size: 56, color: C.text),
             const SizedBox(height: 16),
             const Text('Peringatan', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
@@ -193,7 +194,7 @@ class HgDropdown<T> extends StatelessWidget {
       offset: const Offset(0, 56),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: C.cardBorder),
+        side: BorderSide(color: C.cardBorder),
       ),
       itemBuilder: (_) => [
         for (final e in items)
@@ -214,7 +215,7 @@ class HgDropdown<T> extends StatelessWidget {
             Expanded(
               child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
             ),
-            const Icon(Icons.keyboard_arrow_down, color: C.textDim),
+            Icon(Icons.keyboard_arrow_down, color: C.textDim),
           ],
         ),
       ),
@@ -260,7 +261,7 @@ class RadiusPicker extends StatelessWidget {
           children: [
             IconButton(
               onPressed: () => onChanged(_clamp(value - _step)),
-              icon: const Icon(Icons.remove_circle_outline, color: C.blueSoft, size: 30),
+              icon: Icon(Icons.remove_circle_outline, color: C.blueSoft, size: 30),
             ),
             Expanded(
               child: Center(
@@ -270,7 +271,7 @@ class RadiusPicker extends StatelessWidget {
             ),
             IconButton(
               onPressed: () => onChanged(_clamp(value + _step)),
-              icon: const Icon(Icons.add_circle_outline, color: C.blueSoft, size: 30),
+              icon: Icon(Icons.add_circle_outline, color: C.blueSoft, size: 30),
             ),
           ],
         ),

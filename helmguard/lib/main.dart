@@ -1,12 +1,14 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_config.dart';
 import 'data/backend.dart';
 import 'data/mock_backend.dart';
 import 'data/supabase_backend.dart';
 import 'firebase_options.dart';
+import 'l10n.dart';
 import 'screens/splash_screen.dart';
 import 'services/alarm_service.dart';
 import 'state/app_state.dart';
@@ -14,12 +16,15 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: C.navBg,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  // Muat mode & bahasa tersimpan sebelum layar pertama digambar (tanpa kedip).
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    C.dark = prefs.getBool('hg_dark') ?? true;
+    L.english = prefs.getString('hg_language') == 'English';
+  } catch (e) {
+    debugPrint('Gagal membaca tema/bahasa: $e');
+  }
+  applySystemUi();
 
   final alarm = LocalAlarmService();
   await alarm.init();
@@ -59,8 +64,34 @@ class HelmGuardApp extends StatefulWidget {
 class _HelmGuardAppState extends State<HelmGuardApp> {
   late final AppState _state = AppState(backend: widget.backend, alarm: widget.alarm);
 
+  bool _dark = C.dark;
+  bool _english = L.english;
+
+  @override
+  void initState() {
+    super.initState();
+    _state.addListener(_onState);
+  }
+
+  /// Saat mode gelap/terang atau bahasa berganti: warna & teks dibaca dari variabel global
+  /// (C.dark, L.english), jadi seluruh widget perlu digambar ulang (state & navigasi tetap).
+  void _onState() {
+    if (_dark == C.dark && _english == L.english) return;
+    _dark = C.dark;
+    _english = L.english;
+    applySystemUi();
+    setState(() {});
+    void mark(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
+  }
+
   @override
   void dispose() {
+    _state.removeListener(_onState);
     _state.dispose();
     super.dispose();
   }

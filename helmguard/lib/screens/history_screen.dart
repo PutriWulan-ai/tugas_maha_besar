@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../l10n.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -38,14 +39,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (lastDay != day) {
         children.add(Padding(
           padding: const EdgeInsets.only(top: 14, bottom: 10),
-          child: Text(formatDate(day), style: const TextStyle(color: C.textDim, fontSize: 14.5)),
+          child: Text(formatDate(day), style: TextStyle(color: C.textDim, fontSize: 14.5)),
         ));
         lastDay = day;
       }
       children.add(_LogCard(log: l));
     }
     if (logs.isEmpty) {
-      children.add(const Padding(
+      children.add(Padding(
         padding: EdgeInsets.symmetric(vertical: 60),
         child: Center(child: Text('Tidak ada aktivitas pada filter ini.', style: C.dim)),
       ));
@@ -80,7 +81,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             decoration: BoxDecoration(color: C.navy, borderRadius: BorderRadius.circular(22)),
             child: Row(
               children: [
-                const Icon(Icons.history, color: C.blueSoft, size: 34),
+                Icon(Icons.history, color: C.blueSoft, size: 34),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -127,14 +128,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
             controller: _search,
             onChanged: s.setQuery,
             decoration: InputDecoration(
-              hintText: 'Cari Nama Perangkat',
-              hintStyle: const TextStyle(color: C.textDim),
-              suffixIcon: const Icon(Icons.search, color: C.textDim),
+              hintText: tr('Cari Nama Perangkat'),
+              hintStyle: TextStyle(color: C.textDim),
+              suffixIcon: Icon(Icons.search, color: C.textDim),
               filled: true,
               fillColor: C.card,
               contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.cardBorder)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.cardBorder)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: C.cardBorder)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: C.cardBorder)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.blue)),
             ),
           ),

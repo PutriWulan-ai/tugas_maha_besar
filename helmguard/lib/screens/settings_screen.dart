@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../l10n.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -31,7 +32,7 @@ class SettingsScreen extends StatelessWidget {
         insetPadding: const EdgeInsets.symmetric(horizontal: 64),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: C.timelineBorder),
+          side: BorderSide(color: C.timelineBorder),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -105,7 +106,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.volume_up_outlined,
               title: 'Suara & getaran',
               subtitle: 'Aktif untuk peringatan penting',
-              trailing: const Icon(Icons.chevron_right, color: C.textDim),
+              trailing: Icon(Icons.chevron_right, color: C.textDim),
               onTap: () => _soundSheet(context),
             ),
           ]),
@@ -114,8 +115,19 @@ class SettingsScreen extends StatelessWidget {
             _Tile(
               icon: Icons.fingerprint,
               title: 'Kunci biometrik',
-              subtitle: 'Lindungi akses dengan sidik jari',
-              trailing: HgSwitch(value: s.biometricOn, onChanged: s.setBiometric),
+              subtitle: s.biometricAvailable || !s.settingsReady
+                  ? 'Minta sidik jari setiap aplikasi dibuka'
+                  : 'Hanya tersedia di aplikasi HP',
+              trailing: HgSwitch(
+                value: s.biometricOn,
+                onChanged: (v) async {
+                  final msg = await s.setBiometric(v);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(msg ?? (v ? 'Kunci biometrik aktif' : 'Kunci biometrik dimatikan')),
+                  ));
+                },
+              ),
             ),
           ]),
           const _Section('PREFERENSI APLIKASI'),
@@ -123,11 +135,7 @@ class SettingsScreen extends StatelessWidget {
             _Tile(
               icon: Icons.dark_mode_outlined,
               title: 'Mode Gelap',
-              trailing: HgSwitch(
-                value: true,
-                onChanged: (_) => ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Mode terang belum tersedia'))),
-              ),
+              trailing: HgSwitch(value: s.darkMode, onChanged: s.setDarkMode),
             ),
             const Divider(height: 1, indent: 66),
             _Tile(
@@ -145,7 +153,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     Text(s.language, style: C.dim.copyWith(fontSize: 16)),
                     const SizedBox(width: 6),
-                    const Icon(Icons.keyboard_arrow_down, color: C.textDim),
+                    Icon(Icons.keyboard_arrow_down, color: C.textDim),
                   ],
                 ),
               ),
@@ -157,7 +165,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.help_outline,
               title: 'Pusat bantuan',
               subtitle: 'Panduan perangkat & hubungi kami',
-              trailing: const Icon(Icons.chevron_right, color: C.textDim),
+              trailing: Icon(Icons.chevron_right, color: C.textDim),
               onTap: () => _soon(context),
             ),
           ]),
@@ -166,18 +174,18 @@ class SettingsScreen extends StatelessWidget {
             height: 60,
             child: OutlinedButton.icon(
               onPressed: () => _logout(context),
-              icon: const Icon(Icons.logout, color: Color(0xFFFF6B6B)),
-              label: const Text('Keluar Aplikasi',
-                  style: TextStyle(color: Color(0xFFFF6B6B), fontSize: 18, fontWeight: FontWeight.w600)),
+              icon: Icon(Icons.logout, color: C.danger),
+              label: Text('Keluar Aplikasi',
+                  style: TextStyle(color: C.danger, fontSize: 18, fontWeight: FontWeight.w600)),
               style: OutlinedButton.styleFrom(
                 backgroundColor: C.card,
-                side: const BorderSide(color: C.cardBorder),
+                side: BorderSide(color: C.cardBorder),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
             ),
           ),
           const SizedBox(height: 14),
-          const Center(child: Text('HelmGuard · Versi 1.0.0', style: TextStyle(color: C.textDim, fontSize: 13))),
+          Center(child: Text('HelmGuard · Versi 1.0.0', style: TextStyle(color: C.textDim, fontSize: 13))),
         ],
       ),
     );
@@ -206,14 +214,14 @@ class SettingsScreen extends StatelessWidget {
                 value: s.soundOn,
                 onChanged: s.setSound,
                 title: const Text('Sirine alarm'),
-                secondary: const Icon(Icons.volume_up_outlined, color: C.blueSoft),
+                secondary: Icon(Icons.volume_up_outlined, color: C.blueSoft),
                 activeColor: C.blue,
               ),
               SwitchListTile(
                 value: s.vibrateOn,
                 onChanged: s.setVibrate,
                 title: const Text('Getar'),
-                secondary: const Icon(Icons.vibration, color: C.blueSoft),
+                secondary: Icon(Icons.vibration, color: C.blueSoft),
                 activeColor: C.blue,
               ),
               const SizedBox(height: 8),
@@ -236,7 +244,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 24, 0, 10),
-        child: Text(title, style: const TextStyle(color: C.textDim, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+        child: Text(title, style: TextStyle(color: C.textDim, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
       );
 }
 
@@ -314,7 +322,7 @@ class _ProfileCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: C.cardBorder),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [C.navy, C.card],
@@ -354,7 +362,7 @@ class _ProfileCard extends StatelessWidget {
                       onPressed: onEdit,
                       tooltip: 'Edit profil',
                       style: IconButton.styleFrom(backgroundColor: C.navyChip),
-                      icon: const Icon(Icons.edit_outlined, size: 20, color: C.blueSoft),
+                      icon: Icon(Icons.edit_outlined, size: 20, color: C.blueSoft),
                     ),
                   ],
                 ),
@@ -394,7 +402,7 @@ class _ProfileAvatar extends StatelessWidget {
       width: size,
       height: size,
       padding: const EdgeInsets.all(2.5),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(colors: [C.blue, C.blueSoft], begin: Alignment.topLeft, end: Alignment.bottomRight),
       ),
@@ -477,7 +485,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   }
 
   InputDecoration _field(String label, IconData icon) => InputDecoration(
-        labelText: label,
+        labelText: tr(label),
         prefixIcon: Icon(icon, color: C.blueSoft),
         filled: true,
         fillColor: C.bg,
